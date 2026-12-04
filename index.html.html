@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinMod Hub — Инструменты кастомизации Windows 10/11 Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080506;
+            --surface: rgba(28, 14, 16, 0.6);
+            --surface-hover: rgba(40, 18, 21, 0.85);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(248, 113, 113, 0.4);
+            --primary: #ef4444;
+            --primary-glow: rgba(239, 68, 68, 0.25);
+            --text-main: #f8f1f1;
+            --text-muted: #b8a3a5;
+            --chip-bg: rgba(255, 255, 255, 0.04);
+            --radius: 20px;
+            --glass-blur: blur(20px);
+            --select-bg: #1a0f11;
+        }
+
+        /* Светлая тема */
+        body.light-theme {
+            --bg-dark: #f4f4f5;
+            --surface: rgba(255, 255, 255, 0.85);
+            --surface-hover: #ffffff;
+            --border: rgba(0, 0, 0, 0.06);
+            --border-accent: rgba(239, 68, 68, 0.4);
+            --primary: #dc2626;
+            --primary-glow: rgba(220, 38, 38, 0.2);
+            --text-main: #18181b;
+            --text-muted: #52525b;
+            --chip-bg: rgba(0, 0, 0, 0.04);
+            --select-bg: #ffffff;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 15%, rgba(239, 68, 68, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(248, 113, 113, 0.08) 0%, transparent 60%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(239, 68, 68, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 85% 15%, rgba(185, 28, 28, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(127, 29, 29, 0.15) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.4s, color 0.4s;
+        }
+
+        #snowCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.7; }
+        body.light-theme #snowCanvas { opacity: 0.3; }
+        
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+        
+        /* Шапка */
+        header { padding: 20px 0; position: sticky; top: 0; z-index: 50; backdrop-filter: var(--glass-blur); background: rgba(8, 5, 6, 0.6); border-bottom: 1px solid var(--border); transition: 0.4s; }
+        body.light-theme header { background: rgba(255, 255, 255, 0.6); }
+        
+        .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; color: var(--text-main); text-decoration: none; letter-spacing: -0.03em; }
+        .logo-badge { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #ef4444, #991b1b); display: grid; place-items: center; box-shadow: 0 0 20px var(--primary-glow); font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #fff; }
+        
+        .nav-pills { display: flex; align-items: center; gap: 6px; background: var(--chip-bg); padding: 6px; border-radius: 16px; border: 1px solid var(--border); }
+        .nav-tab { background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 8px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+        .nav-tab:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .nav-tab.active { background: rgba(239, 68, 68, 0.15); color: var(--primary); border-color: var(--border-accent); }
+        
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .theme-toggle { background: var(--chip-bg); border: 1px solid var(--border); color: var(--text-main); width: 42px; height: 42px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; font-size: 18px; transition: 0.3s; }
+        .theme-toggle:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--primary); color: var(--primary); }
+        .nav-action { background: var(--chip-bg); border: 1px solid var(--border); color: var(--text-main); padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .nav-action:hover { border-color: var(--border-accent); background: rgba(239, 68, 68, 0.1); transform: translateY(-1px); }
+
+
+        /* Быстрая связь с техподдержкой */
+        .support-top {
+            margin-top: 20px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: linear-gradient(90deg, rgba(239,68,68,0.16), rgba(153,27,27,0.08));
+            border: 1px solid var(--border-accent);
+            border-radius: 16px;
+        }
+        .support-top-info { display: flex; align-items: center; gap: 12px; }
+        .support-top-icon {
+            width: 42px; height: 42px; display: grid; place-items: center;
+            border-radius: 12px; background: rgba(239,68,68,0.16); font-size: 20px;
+        }
+        .support-top-title { color: var(--text-main); font-weight: 800; font-size: 15px; }
+        .support-top-desc { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+        .support-top-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 17px; border-radius: 11px;
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+            transition: 0.3s; white-space: nowrap;
+        }
+        .support-top-link:hover { filter: brightness(1.12); transform: translateY(-2px); }
+
+        /* Совет дня */
+        .daily-tip { background: linear-gradient(90deg, rgba(239,68,68,0.1), transparent); border-left: 3px solid var(--primary); padding: 16px 20px; margin-top: 20px; border-radius: 0 12px 12px 0; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-main); animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .filter-panel { margin-top: 20px; background: var(--surface); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 24px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); transition: 0.4s; }
+        body.light-theme .filter-panel { box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        .search-row { display: grid; grid-template-columns: 1fr 240px; gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 768px) { .search-row { grid-template-columns: 1fr; } }
+        
+        .search-box { position: relative; }
+        .search-box input { width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px 14px 46px; color: var(--text-main); font-family: inherit; font-size: 14px; transition: 0.3s; }
+        body.light-theme .search-box input { background: rgba(0,0,0,0.03); }
+        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; }
+        
+        /* Стилизованный select */
+        .custom-select-wrapper { position: relative; width: 100%; }
+        .custom-select { 
+            width: 100%; 
+            background: rgba(0, 0, 0, 0.2); 
+            border: 1px solid var(--border); 
+            border-radius: 14px; 
+            padding: 14px 16px; 
+            color: var(--text-main); 
+            font-family: inherit; 
+            font-size: 14px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.light-theme .custom-select { background: rgba(0,0,0,0.03); }
+        .custom-select:hover { border-color: var(--primary); }
+        .custom-select svg { width: 12px; height: 12px; fill: var(--text-muted); transition: transform 0.3s; }
+        .custom-select.open svg { transform: rotate(180deg); }
+        
+        .custom-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: var(--select-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+        .custom-options.open { display: block; }
+        .custom-option {
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .custom-option:hover { background: rgba(239, 68, 68, 0.1); color: var(--primary); }
+        .custom-option.selected { background: var(--primary); color: #fff; font-weight: 600; }
+
+        .tags-bar-wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+        .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+        .tag-chip { background: var(--chip-bg); border: 1px solid var(--border); color: var(--text-muted); padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.3s; }
+        .tag-chip:hover { color: var(--text-main); border-color: rgba(255,255,255,0.15); transform: translateY(-1px); background: rgba(255,255,255,0.08); }
+        body.light-theme .tag-chip:hover { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.1); }
+        .tag-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; box-shadow: 0 4px 15px var(--primary-glow); }
+        
+        .support-btn { background: linear-gradient(135deg, #ef4444, #991b1b); color: #fff; border: none; padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.3s; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25); white-space: nowrap; }
+        .support-btn:hover { filter: brightness(1.15); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4); }
+
+        .meta-bar { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 20px; font-size: 14px; color: var(--text-muted); }
+        .reset-btn { background: var(--chip-bg); border: 1px solid var(--border); color: var(--text-main); padding: 8px 16px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: 0.3s; }
+        .reset-btn:hover { border-color: var(--primary); color: var(--primary); }
+        
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; padding-bottom: 80px; }
+        
+        .tool-card { background: var(--surface); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: 0.4s; animation: cardFadeIn 0.6s ease backwards; position: relative; }
+        @keyframes cardFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .tool-card:hover { transform: translateY(-6px); border-color: var(--border-accent); background: var(--surface-hover); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.15); }
+        body.light-theme .tool-card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        .card-preview { height: 180px; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .preview-ui { width: 90%; height: 85%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform 0.4s ease; background: rgba(0,0,0,0.2); }
+        .tool-card:hover .preview-ui { transform: scale(1.05); }
+        
+        .app-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: rgba(255,255,255,0.9); filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5)); }
+        .app-icon svg { width: 100%; height: 100%; fill: currentColor; }
+        .ui-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.8); background: rgba(0,0,0,0.4); padding: 5px 10px; border-radius: 8px; align-self: flex-start; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .fav-btn { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; background: rgba(8, 5, 6, 0.6); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; display: grid; place-items: center; font-size: 16px; transition: 0.3s; z-index: 3; backdrop-filter: blur(4px); }
+        .fav-btn:hover { color: var(--text-main); border-color: rgba(255,255,255,0.3); transform: scale(1.1); }
+        .fav-btn.active { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15); }
+        
+        .os-badge { position: absolute; top: 14px; left: 14px; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(8, 5, 6, 0.7); border: 1px solid var(--border); color: var(--primary); backdrop-filter: blur(4px); }
+        body.light-theme .os-badge { background: rgba(255,255,255,0.8); }
+        
+        .card-body { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .card-title { font-size: 19px; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
+        .version-pill { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,0.06); color: var(--text-muted); white-space: nowrap; }
+        body.light-theme .version-pill { background: rgba(0,0,0,0.06); }
+        .card-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; flex-grow: 1; }
+        
+        .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+        .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .mini-tag { font-size: 11px; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,0.04); color: var(--text-muted); font-family: 'JetBrains Mono', monospace; border: 1px solid rgba(255,255,255,0.02); }
+        body.light-theme .mini-tag { background: rgba(0,0,0,0.04); }
+
+        .card-actions { display: flex; gap: 8px; }
+        .download-btn { background: rgba(239, 68, 68, 0.15); color: var(--primary); border: 1px solid var(--border-accent); width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; transition: 0.3s; font-size: 14px; }
+        .download-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+        
+        .open-btn { background: rgba(239, 68, 68, 0.12); color: var(--primary); border: 1px solid var(--border-accent); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; white-space: nowrap; }
+        .open-btn:hover { background: var(--primary); color: #fff; box-shadow: 0 4px 12px var(--primary-glow); transform: translateY(-1px); }
+        
+        /* Звездный рейтинг */
+        .rating-stars { display: flex; gap: 2px; cursor: pointer; color: var(--text-muted); font-size: 14px; }
+        .rating-stars span:hover, .rating-stars span.active { color: #fbbf24; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); display: none; place-items: center; padding: 20px; z-index: 100; }
+        .modal-backdrop.open { display: grid; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card { background: #11090a; border: 1px solid var(--border-accent); border-radius: 24px; max-width: 600px; width: 100%; padding: 32px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8); position: relative; animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1); color: var(--text-main); }
+        body.light-theme .modal-card { background: #fff; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        
+        .modal-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .close-modal { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-main); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 18px; transition: 0.3s; display: flex; align-items: center; justify-content: center;}
+        .close-modal:hover { background: rgba(239, 68, 68, 0.15); color: var(--primary); border-color: var(--primary); }
+        .modal-list { margin: 20px 0 24px 20px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+        .modal-list li { margin-bottom: 8px; }
+        .modal-cta { display: inline-block; width: 100%; text-align: center; background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; padding: 14px; border-radius: 12px; transition: 0.3s; border: none; cursor: pointer; font-family: inherit; font-size: 15px; box-shadow: 0 4px 15px var(--primary-glow); }
+        .modal-cta:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4); }
+
+        /* Статьи */
+        .articles-list { display: grid; gap: 15px; margin-top: 20px; }
+        .article-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: 0.3s; }
+        .article-item:hover { background: rgba(239, 68, 68, 0.05); border-color: var(--border-accent); transform: translateX(5px); }
+        body.light-theme .article-item { background: rgba(0,0,0,0.02); }
+        .article-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+        .article-desc { font-size: 13px; color: var(--text-muted); }
+
+        /* Полноценная статья в модалке */
+        .article-content { display: none; }
+        .article-content.active { display: block; animation: fadeIn 0.3s ease; }
+        .article-content h4 { font-size: 18px; margin-bottom: 12px; color: var(--text-main); }
+        .article-content p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+        .article-back { display: inline-block; margin-bottom: 16px; color: var(--primary); cursor: pointer; font-weight: 600; font-size: 14px; }
+        .article-back:hover { text-decoration: underline; }
+
+        /* Донат */
+        .donate-nav { display: flex; gap: 12px; margin-bottom: 24px; }
+        .donate-tab { flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-muted); padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; text-align: center; }
+        .donate-tab:hover { background: rgba(255,255,255,0.06); color: var(--text-main); }
+        .donate-tab.active { background: rgba(239, 68, 68, 0.15); border-color: var(--border-accent); color: var(--primary); }
+
+        .donate-step { display: none; }
+        .donate-step.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        .qr-container { text-align: center; margin: 20px auto; padding: 20px; background: #fff; border-radius: 16px; display: inline-block; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        
+        .donate-value { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--primary); word-break: break-all; gap: 12px; margin-top: 12px;}
+        body.light-theme .donate-value { background: rgba(0,0,0,0.05); }
+        .copy-btn { background: rgba(239, 68, 68, 0.1); color: var(--primary); border: 1px solid var(--border-accent); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: 0.3s; font-weight: 600; white-space: nowrap; }
+        .copy-btn:hover { background: var(--primary); color: #fff; }
+
+        .amount-input-wrap { margin: 20px 0; }
+        .amount-input-wrap label { display: block; font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+        .amount-input { width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text-main); font-family: 'JetBrains Mono', monospace; font-size: 16px; transition: 0.3s; }
+        body.light-theme .amount-input { background: rgba(0,0,0,0.03); }
+        .amount-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); }
+        
+        .note-text { font-size: 13px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+
+        .pack-banner { background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(153,27,27,0.4)); border: 1px solid var(--border-accent); border-radius: 20px; padding: 30px; text-align: center; margin-bottom: 30px; display: none; }
+        .pack-banner.active { display: block; }
+        .pack-title { font-size: 24px; font-weight: 800; color: var(--text-main); margin-bottom: 10px; }
+        .pack-desc { font-size: 15px; color: var(--text-main); margin-bottom: 20px; }
+        .pack-btn { background: var(--primary); color: #fff; font-weight: 800; padding: 15px 30px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 16px; }
+        .pack-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3); }
+
+        /* Всплывающее окно через 10 секунд */
+        .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; place-items: center; z-index: 200; }
+        .popup-overlay.open { display: grid; animation: fadeIn 0.5s ease; }
+        .popup-box { background: #1a0f11; border: 1px solid var(--border-accent); padding: 30px; border-radius: 20px; max-width: 400px; text-align: center; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.8); animation: modalPop 0.4s ease; }
+        body.light-theme .popup-box { background: #fff; }
+        .popup-box h3 { font-size: 22px; margin-bottom: 10px; color: var(--text-main); }
+        .popup-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+        .popup-box .popup-close { position: absolute; top: 10px; right: 15px; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; transition: 0.2s; }
+        .popup-box .popup-close:hover { color: var(--primary); }
+        .popup-btn { background: var(--primary); color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; width: 100%; }
+        .popup-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+<canvas id="snowCanvas"></canvas>
+
+<header>
+    <div class="container nav-bar">
+        <a href="#" class="logo">
+            <span class="logo-badge">W11</span>
+            WinMod Hub
+        </a>
+        <div class="nav-pills">
+            <button class="nav-tab active" data-tab="all">🛠 Инструменты</button>
+            <button class="nav-tab" data-tab="pack">📦 Весь пак</button>
+            <button class="nav-tab" data-tab="fav">⭐ Избранное (<span id="favCount">0</span>)</button>
+        </div>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+            <button class="nav-action" id="compareBtn">⚖️ Сравнение</button>
+            <button class="nav-action" id="articlesBtn">📖 Статьи</button>
+            <button class="nav-action" id="guideBtn">📘 Гайд</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="support-top" aria-label="Техническая поддержка">
+        <div class="support-top-info">
+            <div class="support-top-icon">💬</div>
+            <div>
+                <div class="support-top-title">Техническая поддержка</div>
+                <div class="support-top-desc">Есть вопросы или нужна помощь? Напишите мне в Telegram.</div>
+            </div>
+        </div>
+        <a class="support-top-link" href="https://t.me/Meduzasd" target="_blank" rel="noopener noreferrer">
+            ✈️ Написать в Telegram
+        </a>
+    </section>
+    <div class="daily-tip" id="dailyTip">
+        💡 <strong>Совет:</strong> <span id="tipText"></span>
+    </div>
+
+    <div class="filter-panel">
+        <div class="search-row">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Поиск по названию, описанию или тегу...">
+            </div>
+            <!-- Новый красивый селект -->
+            <div class="custom-select-wrapper" id="sortWrapper">
+                <div class="custom-select" id="sortSelectBtn">
+                    <span id="sortLabel">Сначала популярные</span>
+                    <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                </div>
+                <div class="custom-options" id="sortOptions">
+                    <div class="custom-option selected" data-value="popular">Сначала популярные</div>
+                    <div class="custom-option" data-value="new">Сначала новые версии</div>
+                    <div class="custom-option" data-value="name">По алфавиту (А–Я)</div>
+                    <div class="custom-option" data-value="rating">По рейтингу</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tags-bar-wrap">
+            <div class="tags-bar">
+                <button class="tag-chip active" data-tag="all">Все</button>
+                <button class="tag-chip" data-tag="taskbar">taskbar</button>
+                <button class="tag-chip" data-tag="start-menu">start-menu</button>
+                <button class="tag-chip" data-tag="wallpapers">wallpapers</button>
+                <button class="tag-chip" data-tag="widgets">widgets</button>
+                <button class="tag-chip" data-tag="explorer">explorer</button>
+                <button class="tag-chip" data-tag="tweaks">tweaks</button>
+                <button class="tag-chip" data-tag="icons">icons</button>
+                <button class="tag-chip" data-tag="dock">dock</button>
+            </div>
+            <button class="support-btn" id="supportBtn">❤️ Поддержать</button>
+        </div>
+    </div>
+
+    <div class="pack-banner" id="packBanner">
+        <div class="pack-title">📦 Mega Customization Pack 2024</div>
+        <div class="pack-desc">Сборник из 50+ лучших программ для кастомизации Windows в одном архиве.</div>
+        <a href="https://drive.google.com/" target="_blank" class="pack-btn">⬇️ Скачать win.rar</a>
+    </div>
+
+    <div class="meta-bar">
+        <span id="counterText">Загрузка...</span>
+        <button class="reset-btn" id="resetBtn">Сбросить фильтры</button>
+    </div>
+
+    <div class="tools-grid" id="toolsGrid"></div>
+</main>
+
+<!-- Модалка инструментов -->
+<div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div>
+                <h3 id="modalTitle" style="font-size:22px;margin-bottom:6px;color:var(--text-main);">Название</h3>
+                <p id="modalSubtitle" style="font-size:14px;color:var(--text-muted);"></p>
+            </div>
+            <button class="close-modal" id="closeModal">✕</button>
+        </div>
+        <p id="modalDesc" style="color:var(--text-muted);font-size:15px;line-height:1.6;"></p>
+        <ul class="modal-list" id="modalFeatures"></ul>
+        <div style="margin-bottom: 20px;">
+            <span style="font-size: 14px; color: var(--text-muted); margin-right: 10px;">Ваша оценка:</span>
+            <span class="rating-stars" id="modalRating">
+                <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
+            </span>
+        </div>
+        <a class="modal-cta" id="modalLink" href="#" target="_blank" rel="noopener">Перейти на официальную страницу</a>
+    </div>
+</div>
+
+<!-- Модалка поддержки -->
+<div class="modal-backdrop" id="supportModalBackdrop">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div>
+                <h3 style="font-size:22px;margin-bottom:6px;color:var(--text-main);">Поддержать автора ❤️</h3>
+                <p style="font-size:14px;color:var(--text-muted);">Выберите удобный способ перевода</p>
+            </div>
+            <button class="close-modal" id="closeSupportModal">✕</button>
+        </div>
+
+        <div class="donate-nav" id="donateNav">
+            <button class="donate-tab active" data-donate="erip">🇧🇾 ЕРИП</button>
+            <button class="donate-tab" data-donate="crypto">🪙 Крипта</button>
+        </div>
+
+        <div class="donate-step active" id="step-erip">
+            <div style="text-align: center;">
+                <div class="qr-container" id="qrcode-container"></div>
+            </div>
+            <p style="font-size: 14px; color: var(--text-muted); text-align: center; margin-bottom: 12px;">Или переведите на карту Приорбанка:</p>
+            <div class="donate-value">
+                <span>4916989631223491</span>
+                <button class="copy-btn" onclick="copyToClipboard('4916989631223491', this)">Копировать</button>
+            </div>
+        </div>
+
+        <div class="donate-step" id="step-crypto">
+            <div class="amount-input-wrap">
+                <label>Сумма в USD (по умолчанию 1$):</label>
+                <input type="number" class="amount-input" id="cryptoAmount" value="1" min="1" step="1">
+                <div class="note-text">После подтверждения вы увидите адрес BEP20 (BNB) для перевода.</div>
+            </div>
+            <button class="modal-cta" id="confirmCryptoBtn" style="margin-top: 10px;">Подтвердить</button>
+        </div>
+
+        <div class="donate-step" id="step-crypto-final">
+            <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 12px;">Переведите эквивалент указанной суммы (USD) в BNB на кошелек:</p>
+            <div class="donate-value">
+                <span>0xbAEA1d36b4Ef5FF9c20cb117d8bB64584Eb82897</span>
+                <button class="copy-btn" onclick="copyToClipboard('0xbAEA1d36b4Ef5FF9c20cb117d8bB64584Eb82897', this)">Копировать</button>
+            </div>
+            <p class="note-text" style="text-align: center; margin-top: 15px;">Сеть: <strong>BNB Smart Chain (BEP20)</strong></p>
+            <button class="modal-cta" id="backToStartBtn" style="background: rgba(255,255,255,0.06); color: var(--text-main); margin-top: 15px; box-shadow: none;">Назад</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка Статьи -->
+<div class="modal-backdrop" id="articlesModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div>
+                <h3 style="font-size:22px;margin-bottom:6px;color:var(--text-main);">📖 Полезные статьи</h3>
+                <p style="font-size:14px;color:var(--text-muted);">Гайды по кастомизации Windows</p>
+            </div>
+            <button class="close-modal" onclick="document.getElementById('articlesModal').classList.remove('open')">✕</button>
+        </div>
+        
+        <div id="articlesListView">
+            <div class="articles-list">
+                <div class="article-item" onclick="openArticle(1)">
+                    <div class="article-title">Как вернуть меню Пуск в Windows 11</div>
+                    <div class="article-desc">Обзор StartAllBack, ExplorerPatcher и Open-Shell. Что лучше?</div>
+                </div>
+                <div class="article-item" onclick="openArticle(2)">
+                    <div class="article-title">Топ-5 программ для живых обоев</div>
+                    <div class="article-desc">Lively, Wallpaper Engine, WinDynamicDesktop и другие.</div>
+                </div>
+                <div class="article-item" onclick="openArticle(3)">
+                    <div class="article-title">Что делать, если после твика пропал звук</div>
+                    <div class="article-desc">Инструкция по восстановлению аудио-драйверов.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="article1" class="article-content">
+            <div class="article-back" onclick="closeArticle()">← Назад к списку</div>
+            <h4>Как вернуть меню Пуск в Windows 11</h4>
+            <p>Меню Пуск в Windows 11 сильно отличается от того, к чему мы привыкли в Windows 10. Если вам нужна классика, у вас есть три основных варианта:</p>
+            <p><strong>1. StartAllBack</strong> — самый мощный и гибкий инструмент. Он возвращает не только меню Пуск, но и панель задач с классическим контекстным меню. Он платный (около $5), но стоит своих денег.</p>
+            <p><strong>2. ExplorerPatcher</strong> — абсолютно бесплатный опенсорсный проект. Он возвращает панель задач из Win 10, а также классическое меню Пуск. Отличный выбор для тех, кто не хочет платить.</p>
+            <p><strong>3. Open-Shell</strong> — старый, добрый и бесплатный инструмент. Меняет только меню Пуск, панель задач трогает меньше.</p>
+            <p>Перед установкой не забудьте сделать точку восстановления!</p>
+        </div>
+
+        <div id="article2" class="article-content">
+            <div class="article-back" onclick="closeArticle()">← Назад к списку</div>
+            <h4>Топ-5 программ для живых обоев</h4>
+            <p>Живые обои могут полностью преобразить рабочий стол. Вот лучшие программы:</p>
+            <p><strong>1. Lively Wallpaper</strong> — бесплатный аналог Wallpaper Engine с открытым исходным кодом. Поддерживает видео, 3D-сцены и веб-страницы.</p>
+            <p><strong>2. Wallpaper Engine</strong> — легендарный платный инструмент из Steam. Огромная база обоев от сообщества.</p>
+            <p><strong>3. WinDynamicDesktop</strong> — обои, которые меняются в зависимости от времени суток (как в macOS Mojave).</p>
+            <p><strong>4. Rainmeter</strong> — не совсем обои, но позволяет создать интерактивные виджеты на рабочем столе.</p>
+            <p><strong>5. DesktopHut</strong> — простой и легкий вариант для видео-обоев.</p>
+        </div>
+
+        <div id="article3" class="article-content">
+            <div class="article-back" onclick="closeArticle()">← Назад к списку</div>
+            <h4>Что делать, если после твика пропал звук</h4>
+            <p>Это частая проблема при использовании агрессивных твикеров. Вот пошаговая инструкция:</p>
+            <p>1. Откройте <strong>Диспетчер устройств</strong> (правой кнопкой по Пуску).</p>
+            <p>2. Найдите раздел «Звуковые, игровые и видеоустройства».</p>
+            <p>3. Если там есть устройство с желтым восклицательным знаком, нажмите на него правой кнопкой и выберите «Обновить драйвер».</p>
+            <p>4. Если не помогло, нажмите «Удалить устройство», а затем в меню сверху выберите «Действие → Обновить конфигурацию оборудования».</p>
+            <p>5. Перезагрузите компьютер.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка Сравнение -->
+<div class="modal-backdrop" id="compareModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div>
+                <h3 style="font-size:22px;margin-bottom:6px;color:var(--text-main);">⚖️ Сравнение твикеров</h3>
+                <p style="font-size:14px;color:var(--text-muted);">Что выбрать для Windows 11?</p>
+            </div>
+            <button class="close-modal" onclick="document.getElementById('compareModal').classList.remove('open')">✕</button>
+        </div>
+        <ul class="modal-list">
+            <li><strong>StartAllBack</strong> — лучший для возврата классического Пуска и панели задач (платный, $5).</li>
+            <li><strong>ExplorerPatcher</strong> — бесплатный, возвращает проводник и трей из Win 10 (Open Source).</li>
+            <li><strong>Windhawk</strong> — модульный комбайн, можно ставить отдельные моды (бесплатный).</li>
+            <li><strong>Open-Shell</strong> — простой и бесплатный, но только для меню Пуск.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Всплывающее окно "Поддержите автора" (через 10 секунд) -->
+<div class="popup-overlay" id="supportPopup">
+    <div class="popup-box">
+        <button class="popup-close" id="closePopupBtn">×</button>
+        <h3>Привет! 👋</h3>
+        <p>Вам нравится наш сайт? Вы можете поддержать автора любой суммой. Это помогает проекту развиваться!</p>
+        <button class="popup-btn" id="popupSupportBtn">Поддержать автора</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+// --- ТЕМА ---
+const themeToggle = document.getElementById('themeToggle');
+const currentTheme = localStorage.getItem('winmod_theme') || 'dark';
+if (currentTheme === 'light') {
+    document.body.classList.add('light-theme');
+    themeToggle.textContent = '☀️';
+}
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('winmod_theme', isLight ? 'light' : 'dark');
+    themeToggle.textContent = isLight ? '☀️' : '🌙';
+});
+
+// --- СОВЕТ ДНЯ ---
+const tips = [
+    "Перед установкой патчера проводника создайте точку восстановления.",
+    "Скачивайте твикеры только с GitHub или официальных сайтов.",
+    "TranslucentTB не работает в полноэкранных играх — это норма.",
+    "Для живых обоев лучше использовать Lively (бесплатно).",
+    "ExplorerPatcher может конфликтовать с крупными обновлениями Windows."
+];
+document.getElementById('tipText').textContent = tips[Math.floor(Math.random() * tips.length)];
+
+// --- ГЕНЕРАЦИЯ QR ---
+document.addEventListener("DOMContentLoaded", function() {
+    new QRCode(document.getElementById("qrcode-container"), {
+        text: "4916989631223491", width: 220, height: 220,
+        colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
+    });
+});
+
+// --- Кастомный селект ---
+const sortBtn = document.getElementById('sortSelectBtn');
+const sortOptions = document.getElementById('sortOptions');
+const sortLabel = document.getElementById('sortLabel');
+
+sortBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sortBtn.classList.toggle('open');
+    sortOptions.classList.toggle('open');
+});
+
+document.querySelectorAll('.custom-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+        const val = opt.dataset.value;
+        const text = opt.textContent;
+        sortLabel.textContent = text;
+        
+        document.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        
+        sortBtn.classList.remove('open');
+        sortOptions.classList.remove('open');
+        
+        state.sort = val;
+        renderCards();
+    });
+});
+
+document.addEventListener('click', () => {
+    sortBtn.classList.remove('open');
+    sortOptions.classList.remove('open');
+});
+
+// --- СТАТЬИ ---
+window.openArticle = function(id) {
+    document.getElementById('articlesListView').style.display = 'none';
+    document.querySelectorAll('.article-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('article' + id).classList.add('active');
+}
+window.closeArticle = function() {
+    document.querySelectorAll('.article-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('articlesListView').style.display = 'block';
+}
+
+// --- МАССИВ (50 программ) ---
+const toolsData = [
+    { id: 'translucenttb', name: 'TranslucentTB', version: 'v2024.3', os: 'Win 10 / 11', category: 'all', popularity: 100, isNew: true, desc: 'Делает панель задач прозрачной или размытой.', tags: ['taskbar', 'tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #1c0a0b 100%)', uiPreview: 'Taskbar: Clear', icon: '<svg viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"/></svg>', features: ['Прозрачность', 'Легковесность'], url: 'https://github.com/TranslucentTB/TranslucentTB' },
+    { id: 'windhawk', name: 'Windhawk', version: 'v1.5', os: 'Win 10 / 11', category: 'all', popularity: 98, isNew: true, desc: 'Модульная кастомизация системы.', tags: ['taskbar', 'tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #2a0b12 100%)', uiPreview: 'Mods: Taskbar', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>', features: ['Моды', 'Безопасность'], url: 'https://windhawk.net' },
+    { id: 'startallback', name: 'StartAllBack', version: 'v3.8', os: 'Win 11', category: 'all', popularity: 95, isNew: true, desc: 'Возвращает классическое меню Пуск.', tags: ['start-menu', 'taskbar'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #1c0a0b 100%)', uiPreview: 'Classic Start', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3z"/></svg>', features: ['Классика', 'Гибкость'], url: 'https://www.startallback.com' },
+    { id: 'rainmeter', name: 'Rainmeter', version: 'v4.5', os: 'Win 10 / 11', category: 'all', popularity: 94, isNew: false, desc: 'Виджеты на рабочий стол.', tags: ['widgets'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #140a0b 100%)', uiPreview: 'Widgets', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5z"/></svg>', features: ['Скины', 'Мониторинг'], url: 'https://www.rainmeter.net' },
+    { id: 'lively', name: 'Lively Wallpaper', version: 'v2.1', os: 'Win 10 / 11', category: 'all', popularity: 91, isNew: true, desc: 'Живые обои.', tags: ['wallpapers'], gradient: 'linear-gradient(135deg, #dc2626 0%, #1a0a12 100%)', uiPreview: 'Live Wall', icon: '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14z"/></svg>', features: ['Видео', '3D'], url: 'https://rocksdanister.com/lively/' },
+    { id: 'explorerpatcher', name: 'ExplorerPatcher', version: 'v22621', os: 'Win 11', category: 'all', popularity: 88, isNew: false, desc: 'Проводник из Win 10.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #991b1b 0%, #1c0a0b 100%)', uiPreview: 'Win10 Taskbar', icon: '<svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16V8z"/></svg>', features: ['Трей', 'Alt+Tab'], url: 'https://github.com/valinet/ExplorerPatcher' },
+    { id: 'nexusdock', name: 'Winstep Nexus', version: 'v24.4', os: 'Win 10 / 11', category: 'all', popularity: 85, isNew: false, desc: 'Док-панель в стиле macOS.', tags: ['dock', 'icons'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #2a0b18 100%)', uiPreview: 'macOS Dock', icon: '<svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>', features: ['Анимации', 'Виджеты'], url: 'https://www.winstep.net/nexus.asp' },
+    { id: 'winaerotweaker', name: 'Winaero Tweaker', version: 'v1.63', os: 'Win 10 / 11', category: 'all', popularity: 92, isNew: false, desc: 'Тонкая настройка реестра.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #1c0a0b 100%)', uiPreview: 'System Tweaks', icon: '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58"/></svg>', features: ['150+ настроек', 'Безопасно'], url: 'https://winaerotweaker.com' },
+    { id: 'filesapp', name: 'Files App', version: 'v3.7', os: 'Win 10 / 11', category: 'all', popularity: 89, isNew: true, desc: 'Современный проводник.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #ef4444 0%, #1a0a0c 100%)', uiPreview: 'Mica Explorer', icon: '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>', features: ['Вкладки', 'QuickLook'], url: 'https://files.community' },
+    { id: 'rectify11', name: 'Rectify11', version: 'v3.2', os: 'Win 11', category: 'all', popularity: 87, isNew: true, desc: 'Комплексный редизайн системы.', tags: ['tweaks', 'icons'], gradient: 'linear-gradient(135deg, #dc2626 0%, #140a0b 100%)', uiPreview: 'Dark Mode', icon: '<svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9"/></svg>', features: ['Тёмная тема', 'Иконки'], url: 'https://rectify11.net' },
+    { id: 'powertoys', name: 'PowerToys', version: 'v0.86', os: 'Win 10 / 11', category: 'all', popularity: 96, isNew: true, desc: 'Утилиты от Microsoft.', tags: ['tweaks', 'widgets'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #1c0a0b 100%)', uiPreview: 'FancyZones', icon: '<svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98"/></svg>', features: ['FancyZones', 'Run'], url: 'https://github.com/microsoft/PowerToys' },
+    { id: 'roundedtb', name: 'RoundedTB', version: 'R3.1', os: 'Win 10 / 11', category: 'all', popularity: 83, isNew: false, desc: 'Скруглённые островки панели задач.', tags: ['taskbar'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #140a0b 100%)', uiPreview: 'Floating Islands', icon: '<svg viewBox="0 0 24 24"><path d="M19 5H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14z"/></svg>', features: ['Островки', 'Отступы'], url: 'https://github.com/torchgm/RoundedTB' },
+    { id: 'openrgb', name: 'OpenRGB', version: 'v0.9', os: 'Win 10 / 11', category: 'all', popularity: 80, isNew: true, desc: 'Управление RGB подсветкой.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'RGB Control', icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>', features: ['RGB', 'Синхронизация'], url: 'https://openrgb.org' },
+    { id: 'wallpaperengine', name: 'Wallpaper Engine', version: 'v2.4', os: 'Win 10 / 11', category: 'all', popularity: 99, isNew: false, desc: 'Платные, но лучшие живые обои.', tags: ['wallpapers'], gradient: 'linear-gradient(135deg, #dc2626 0%, #222 100%)', uiPreview: 'Steam Wallpapers', icon: '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14z"/></svg>', features: ['Steam', 'Тысячи обоев'], url: 'https://www.wallpaperengine.io' },
+    { id: 'windynamicdesk', name: 'WinDynamicDesktop', version: 'v5.2', os: 'Win 10 / 11', category: 'all', popularity: 75, isNew: false, desc: 'Обои, меняющиеся по времени суток.', tags: ['wallpapers'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Dynamic Sun', icon: '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>', features: ['Время суток', 'Рассвет'], url: 'https://github.com/t1m0thyj/WinDynamicDesktop' },
+    { id: 'start11', name: 'Start11', version: 'v2.0', os: 'Win 11', category: 'all', popularity: 88, isNew: false, desc: 'Настройка меню Пуск в Win 11.', tags: ['start-menu'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Start Menu', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3z"/></svg>', features: ['Пуск', 'Панель'], url: 'https://www.stardock.com' },
+    { id: 'openshell', name: 'Open-Shell', version: 'v4.4', os: 'Win 10 / 11', category: 'all', popularity: 82, isNew: false, desc: 'Бесплатный аналог StartAllBack.', tags: ['start-menu'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Open Shell', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3z"/></svg>', features: ['Бесплатно', 'Классика'], url: 'https://github.com/Open-Shell/Open-Shell-Menu' },
+    { id: 'taskbarx', name: 'TaskbarX', version: 'v1.7', os: 'Win 10', category: 'all', popularity: 70, isNew: false, desc: 'Центрирование иконок на панели задач.', tags: ['taskbar'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Center Icons', icon: '<svg viewBox="0 0 24 24"><path d="M3 5h18v4H3z"/></svg>', features: ['Центр', 'Анимации'], url: 'https://github.com/ChrisAnd1998/TaskbarX' },
+    { id: 'windhawkmods', name: 'Windhawk Mods', version: 'v1.0', os: 'Win 11', category: 'all', popularity: 78, isNew: true, desc: 'Сборник лучших модов для Windhawk.', tags: ['taskbar', 'tweaks'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Mods Pack', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Моды', 'Скрипты'], url: 'https://windhawk.net/mods' },
+    { id: 'startisback', name: 'StartIsBack', version: 'v2.9', os: 'Win 10', category: 'all', popularity: 80, isNew: false, desc: 'Классическое меню Пуск.', tags: ['start-menu'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'StartIsBack', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3z"/></svg>', features: ['Меню', 'Настройки'], url: 'https://www.startisback.com' },
+    { id: 'taskbargroups', name: 'Taskbar Groups', version: 'v0.2', os: 'Win 10 / 11', category: 'all', popularity: 65, isNew: false, desc: 'Группировка программ на панели задач.', tags: ['taskbar'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Taskbar Groups', icon: '<svg viewBox="0 0 24 24"><path d="M3 5h6v6H3zm8 0h6v6h-6z"/></svg>', features: ['Группы', 'Панель'], url: 'https://github.com/tjackenpacken/taskbar-groups' },
+    { id: 'retrobar', name: 'RetroBar', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 60, isNew: false, desc: 'Панель задач в стиле Windows 95.', tags: ['taskbar'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Retro Taskbar', icon: '<svg viewBox="0 0 24 24"><path d="M3 5h18v4H3z"/></svg>', features: ['Ретро', 'Стиль'], url: 'https://github.com/dremin/RetroBar' },
+    { id: 'beautifultaskbar', name: 'Beautiful Taskbar', version: 'v1.0', os: 'Win 11', category: 'all', popularity: 68, isNew: true, desc: 'Красивые эффекты панели задач.', tags: ['taskbar'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Effects', icon: '<svg viewBox="0 0 24 24"><path d="M3 5h18v4H3z"/></svg>', features: ['Эффекты', 'Свечение'], url: '#' },
+    { id: 'mycolorful', name: 'MyColorful', version: 'v1.2', os: 'Win 10 / 11', category: 'all', popularity: 62, isNew: false, desc: 'Изменение цветов интерфейса.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Colorize', icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>', features: ['Цвета', 'Темы'], url: '#' },
+    { id: 'accents', name: 'AccentColorizer', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 58, isNew: false, desc: 'Кастомизация акцентного цвета.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Accent Colors', icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>', features: ['Акценты', 'Цвет'], url: '#' },
+    { id: 'windowblinds', name: 'WindowBlinds', version: 'v11', os: 'Win 10 / 11', category: 'all', popularity: 76, isNew: false, desc: 'Полная замена визуального стиля.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Full Skins', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Скины', 'Стили'], url: 'https://www.stardock.com' },
+    { id: 'curtains', name: 'Curtains', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 72, isNew: false, desc: 'Темы для проводника и окон.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Themes', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Темы', 'Окна'], url: '#' },
+    { id: 'win11themes', name: 'Win11 Themes', version: 'v1.0', os: 'Win 11', category: 'all', popularity: 81, isNew: true, desc: 'Огромная база тем для Win 11.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Themes Pack', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Темы', 'Сборка'], url: '#' },
+    { id: 'iconpackager', name: 'IconPackager', version: 'v10', os: 'Win 10 / 11', category: 'all', popularity: 69, isNew: false, desc: 'Смена иконок в системе.', tags: ['icons'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Icon Pack', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>', features: ['Иконки', 'Паки'], url: '#' },
+    { id: '7tsp', name: '7TSP', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 64, isNew: false, desc: 'Патчер системных иконок.', tags: ['icons'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Icon Patcher', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>', features: ['Патч', 'Иконки'], url: '#' },
+    { id: 'wintoys', name: 'Wintoys', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 85, isNew: true, desc: 'Современный твикер для Windows.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Modern Tweaks', icon: '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58"/></svg>', features: ['Твики', 'UI'], url: '#' },
+    { id: 'thisiswin11', name: 'ThisIsWin11', version: 'v1.0', os: 'Win 11', category: 'all', popularity: 74, isNew: false, desc: 'Настройка скрытых функций Win 11.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Hidden Features', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Скрытое', 'Настройки'], url: '#' },
+    { id: 'sophia', name: 'Sophia Script', version: 'v5.0', os: 'Win 10 / 11', category: 'all', popularity: 79, isNew: true, desc: 'Скрипт для тонкой настройки системы.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'PowerShell Tweak', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Скрипт', 'Твики'], url: '#' },
+    { id: 'optimizer', name: 'Optimizer', version: 'v16', os: 'Win 10 / 11', category: 'all', popularity: 90, isNew: false, desc: 'Оптимизация и очистка системы.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Clean & Optimize', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Очистка', 'Скорость'], url: '#' },
+    { id: 'dism', name: 'DISM++', version: 'v10', os: 'Win 10 / 11', category: 'all', popularity: 88, isNew: false, desc: 'Мощный инструмент управления системой.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'System Manage', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Бэкап', 'Очистка'], url: '#' },
+    { id: 'ooshutup', name: 'O&O ShutUp10', version: 'v1.9', os: 'Win 10 / 11', category: 'all', popularity: 86, isNew: false, desc: 'Отключение телеметрии Windows.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Privacy Fix', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Приватность', 'Телеметрия'], url: '#' },
+    { id: 'wpd', name: 'WPD', version: 'v1.5', os: 'Win 10 / 11', category: 'all', popularity: 84, isNew: false, desc: 'Блокировка шпионских функций.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Privacy Blocker', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Блок', 'Приватность'], url: '#' },
+    { id: 'autoruns', name: 'Autoruns', version: 'v14', os: 'Win 10 / 11', category: 'all', popularity: 89, isNew: false, desc: 'Управление автозагрузкой.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Startup Manager', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Автозапуск', 'Процессы'], url: '#' },
+    { id: 'processlasso', name: 'Process Lasso', version: 'v12', os: 'Win 10 / 11', category: 'all', popularity: 83, isNew: false, desc: 'Оптимизация приоритетов процессов.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Process Priority', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Процессы', 'Скорость'], url: '#' },
+    { id: 'nilesoft', name: 'Nilesoft Shell', version: 'v1.0', os: 'Win 10 / 11', category: 'all', popularity: 77, isNew: true, desc: 'Кастомизация контекстного меню.', tags: ['tweaks', 'explorer'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Context Menu', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Меню', 'Настройки'], url: '#' },
+    { id: 'quicklook', name: 'QuickLook', version: 'v3.6', os: 'Win 10 / 11', category: 'all', popularity: 92, isNew: false, desc: 'Просмотр файлов по пробелу.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Preview Files', icon: '<svg viewBox="0 0 24 24"><path d="M14 2H6v20h12V8l-6-6z"/></svg>', features: ['Пробел', 'Быстро'], url: '#' },
+    { id: 'treesize', name: 'TreeSize Free', version: 'v4.7', os: 'Win 10 / 11', category: 'all', popularity: 87, isNew: false, desc: 'Анализ занятого места.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Disk Space', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Место', 'Папки'], url: '#' },
+    { id: 'everything', name: 'Everything', version: 'v1.4', os: 'Win 10 / 11', category: 'all', popularity: 98, isNew: false, desc: 'Мгновенный поиск файлов.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Fast Search', icon: '<svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>', features: ['Поиск', 'Скорость'], url: '#' },
+    { id: 'rclone', name: 'Rclone', version: 'v1.65', os: 'Win 10 / 11', category: 'all', popularity: 75, isNew: false, desc: 'Синхронизация с облаками.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Cloud Sync', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Облака', 'Синк'], url: '#' },
+    { id: 'teracopy', name: 'TeraCopy', version: 'v3.17', os: 'Win 10 / 11', category: 'all', popularity: 80, isNew: false, desc: 'Ускоренное копирование файлов.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Copy Speed', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Копия', 'Скорость'], url: '#' },
+    { id: 'wiztree', name: 'WizTree', version: 'v4.15', os: 'Win 10 / 11', category: 'all', popularity: 86, isNew: false, desc: 'Быстрый анализ диска.', tags: ['explorer'], gradient: 'linear-gradient(135deg, #b91c1c 0%, #111 100%)', uiPreview: 'Disk Tree', icon: '<svg viewBox="0 0 24 24"><path d="M19 3H5v18h14V3z"/></svg>', features: ['Диск', 'Анализ'], url: '#' },
+    { id: 'glazewm', name: 'GlazeWM', version: 'v3.0', os: 'Win 10 / 11', category: 'all', popularity: 73, isNew: true, desc: 'Тайловый менеджер окон.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #111 100%)', uiPreview: 'Tiling Windows', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>', features: ['Тайлинг', 'Окна'], url: '#' },
+    { id: 'komorebi', name: 'Komorebi', version: 'v0.1', os: 'Win 10 / 11', category: 'all', popularity: 71, isNew: true, desc: 'Тайловый менеджер окон.', tags: ['tweaks'], gradient: 'linear-gradient(135deg, #991b1b 0%, #111 100%)', uiPreview: 'Tiling Manager', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>', features: ['Тайлы', 'Окна'], url: '#' }
+];
+
+let state = {
+    tab: 'all', tag: 'all', search: '', sort: 'popular',
+    favorites: JSON.parse(localStorage.getItem('winmod_favs') || '[]'),
+    ratings: JSON.parse(localStorage.getItem('winmod_ratings') || '{}')
+};
+
+const grid = document.getElementById('toolsGrid');
+const counterText = document.getElementById('counterText');
+const favCount = document.getElementById('favCount');
+const packBanner = document.getElementById('packBanner');
+
+function updateFavCounter() { favCount.textContent = state.favorites.length; }
+
+function getNoun(n, one, two, five) {
+    n = Math.abs(n) % 100; const n1 = n % 10;
+    if (n > 10 && n < 20) return five;
+    if (n1 > 1 && n1 < 5) return two;
+    if (n1 === 1) return one;
+    return five;
+}
+
+function renderCards() {
+    if (state.tab === 'pack') {
+        packBanner.classList.add('active');
+        grid.innerHTML = '';
+        counterText.textContent = `1 архив`;
+        return;
+    } else {
+        packBanner.classList.remove('active');
+    }
+
+    let filtered = toolsData.filter(item => {
+        if (state.tab === 'fav' && !state.favorites.includes(item.id)) return false;
+        if (state.tag !== 'all' && !item.tags.includes(state.tag)) return false;
+        if (state.search.trim() !== '') {
+            const q = state.search.toLowerCase();
+            const inName = item.name.toLowerCase().includes(q);
+            const inDesc = item.desc.toLowerCase().includes(q);
+            const inTags = item.tags.some(t => t.toLowerCase().includes(q));
+            if (!inName && !inDesc && !inTags) return false;
+        }
+        return true;
+    });
+
+    if (state.sort === 'popular') filtered.sort((a, b) => b.popularity - a.popularity);
+    else if (state.sort === 'new') filtered.sort((a, b) => Number(b.isNew) - Number(a.isNew));
+    else if (state.sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+    else if (state.sort === 'rating') filtered.sort((a, b) => (state.ratings[b.id] || 0) - (state.ratings[a.id] || 0));
+
+    counterText.textContent = `${filtered.length} ${getNoun(filtered.length, 'инструмент', 'инструмента', 'инструментов')}`;
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 16px;">По выбранным фильтрам ничего не найдено.</div>`;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(item => {
+        const isFav = state.favorites.includes(item.id);
+        const userRating = state.ratings[item.id] || 0;
+        let starsHtml = '';
+        for(let i=1; i<=5; i++) {
+            starsHtml += `<span data-star="${i}" class="${i <= userRating ? 'active' : ''}">★</span>`;
+        }
+        
+        return `
+            <article class="tool-card">
+                <div class="card-preview" style="background: ${item.gradient};">
+                    <span class="os-badge">${item.os}</span>
+                    <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="В избранное">★</button>
+                    <div class="preview-ui">
+                        <div class="app-icon">${item.icon}</div>
+                        <div class="ui-label">${item.uiPreview}</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3 class="card-title">${item.name}</h3>
+                        <span class="version-pill">${item.version}</span>
+                    </div>
+                    <p class="card-desc">${item.desc}</p>
+                    <div class="rating-stars" data-rating-id="${item.id}">${starsHtml}</div>
+                    <div class="card-footer">
+                        <div class="card-tags">${item.tags.map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>
+                        <div class="card-actions">
+                            <button class="download-btn" data-download="${item.url}" title="Скачать">⬇️</button>
+                            <button class="open-btn" data-open="${item.id}">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tab = btn.dataset.tab;
+        renderCards();
+    });
+});
+
+document.querySelectorAll('.tag-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        document.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state.tag = chip.dataset.tag;
+        renderCards();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderCards(); });
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+    state.tab = 'all'; state.tag = 'all'; state.search = ''; state.sort = 'popular';
+    document.getElementById('searchInput').value = '';
+    sortLabel.textContent = 'Сначала популярные';
+    document.querySelectorAll('.custom-option').forEach(o => o.classList.toggle('selected', o.dataset.value === 'popular'));
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+    document.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', c.dataset.tag === 'all'));
+    renderCards();
+});
+
+grid.addEventListener('click', e => {
+    const star = e.target.closest('[data-star]');
+    if (star) {
+        const container = star.parentElement;
+        const id = container.dataset.ratingId;
+        const val = Number(star.dataset.star);
+        state.ratings[id] = val;
+        localStorage.setItem('winmod_ratings', JSON.stringify(state.ratings));
+        renderCards();
+        return;
+    }
+
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+        const favId = favBtn.dataset.fav;
+        if (state.favorites.includes(favId)) state.favorites = state.favorites.filter(id => id !== favId);
+        else state.favorites.push(favId);
+        localStorage.setItem('winmod_favs', JSON.stringify(state.favorites));
+        updateFavCounter(); renderCards(); return;
+    }
+
+    const dlBtn = e.target.closest('[data-download]');
+    if (dlBtn) {
+        const url = dlBtn.dataset.download;
+        if (url && url !== '#') window.open(url, '_blank');
+        else alert('Ссылка на скачивание скоро появится.');
+        return;
+    }
+
+    const openBtn = e.target.closest('[data-open]');
+    if (openBtn) {
+        const tool = toolsData.find(t => t.id === openBtn.dataset.open);
+        if (!tool) return;
+        document.getElementById('modalTitle').textContent = `${tool.name} (${tool.version})`;
+        document.getElementById('modalSubtitle').textContent = `Совместимость: ${tool.os}`;
+        document.getElementById('modalDesc').textContent = tool.desc;
+        document.getElementById('modalFeatures').innerHTML = tool.features.map(f => `<li>${f}</li>`).join('');
+        
+        const userRating = state.ratings[tool.id] || 0;
+        const starsSpan = document.querySelectorAll('#modalRating span');
+        starsSpan.forEach((s, idx) => {
+            s.classList.toggle('active', (idx+1) <= userRating);
+            s.onclick = () => {
+                state.ratings[tool.id] = idx + 1;
+                localStorage.setItem('winmod_ratings', JSON.stringify(state.ratings));
+                starsSpan.forEach((st, i) => st.classList.toggle('active', i <= idx));
+                renderCards();
+            };
+        });
+
+        const link = document.getElementById('modalLink');
+        link.href = tool.url;
+        link.style.display = 'inline-block';
+        document.getElementById('modalBackdrop').classList.add('open');
+    }
+});
+
+const modals = ['modalBackdrop', 'supportModalBackdrop', 'articlesModal', 'compareModal'];
+document.querySelectorAll('.close-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+        modals.forEach(m => document.getElementById(m).classList.remove('open'));
+    });
+});
+modals.forEach(m => {
+    document.getElementById(m).addEventListener('click', e => {
+        if(e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+    });
+});
+
+document.getElementById('guideBtn').onclick = () => {
+    document.getElementById('modalTitle').textContent = 'Гайд по откату';
+    document.getElementById('modalSubtitle').textContent = 'Чек-лист';
+    document.getElementById('modalDesc').textContent = 'Перед кастомизацией:';
+    document.getElementById('modalFeatures').innerHTML = `<li>Создайте точку восстановления.</li><li>Качайте с GitHub.</li>`;
+    document.getElementById('modalLink').style.display = 'none';
+    document.getElementById('modalBackdrop').classList.add('open');
+};
+document.getElementById('articlesBtn').onclick = () => {
+    document.getElementById('articlesListView').style.display = 'block';
+    document.querySelectorAll('.article-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('articlesModal').classList.add('open');
+};
+document.getElementById('compareBtn').onclick = () => document.getElementById('compareModal').classList.add('open');
+document.getElementById('supportBtn').onclick = () => document.getElementById('supportModalBackdrop').classList.add('open');
+
+const donateTabs = document.querySelectorAll('.donate-tab');
+donateTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        donateTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.donate-step').forEach(el => el.classList.remove('active'));
+        document.getElementById(tab.dataset.donate === 'erip' ? 'step-erip' : 'step-crypto').classList.add('active');
+    });
+});
+
+document.getElementById('confirmCryptoBtn').onclick = () => {
+    document.getElementById('donateNav').style.display = 'none'; 
+    document.querySelectorAll('.donate-step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step-crypto-final').classList.add('active');
+};
+document.getElementById('backToStartBtn').onclick = () => {
+    document.getElementById('donateNav').style.display = 'flex';
+    document.querySelectorAll('.donate-step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step-crypto').classList.add('active');
+};
+
+function copyToClipboard(text, btnElement) {
+    navigator.clipboard.writeText(text).then(() => {
+        const originalText = btnElement.textContent;
+        btnElement.textContent = 'Скопировано!';
+        btnElement.style.background = 'var(--primary)';
+        btnElement.style.color = '#fff';
+        setTimeout(() => { btnElement.textContent = originalText; btnElement.style.background = ''; btnElement.style.color = ''; }, 2000);
+    });
+}
+
+// --- ВСПЛЫВАЮЩЕЕ ОКНО ЧЕРЕЗ 10 СЕКУНД ---
+setTimeout(() => {
+    // Проверяем, не закрывал ли пользователь его ранее (опционально)
+    if (!localStorage.getItem('popupShown')) {
+        document.getElementById('supportPopup').classList.add('open');
+        localStorage.setItem('popupShown', 'true');
+    }
+}, 10000);
+
+document.getElementById('closePopupBtn').onclick = () => {
+    document.getElementById('supportPopup').classList.remove('open');
+};
+
+document.getElementById('popupSupportBtn').onclick = () => {
+    document.getElementById('supportPopup').classList.remove('open');
+    document.getElementById('supportModalBackdrop').classList.add('open');
+};
+
+// Снег
+const canvas = document.getElementById('snowCanvas');
+const ctx = canvas.getContext('2d');
+let flakes = [];
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+for (let i = 0; i < 70; i++) {
+    flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2 + 0.5, d: Math.random() * 0.5 + 0.2, drift: Math.random() * 0.4 - 0.2 });
+}
+function animateSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = document.body.classList.contains('light-theme') ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255, 228, 228, 0.4)';
+    ctx.beginPath();
+    for (let f of flakes) {
+        ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d; f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0; if (f.x < 0) f.x = canvas.width;
+    }
+    ctx.fill(); requestAnimationFrame(animateSnow);
+}
+
+updateFavCounter(); renderCards(); animateSnow();
+</script>
+</body>
+</html>
